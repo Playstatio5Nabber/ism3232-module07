@@ -168,3 +168,12 @@ def rename_plan(db_file, plan_id, name):
         "UPDATE financing_plans SET name = ? WHERE plan_id = ?",
         (name, plan_id),
     )
+
+
+def reset_database(db_file):
+    """Reset the three demo tables; evaluation must use its own database."""
+    with sqlite3.connect(db_file) as conn:
+        conn.execute("DROP TABLE IF EXISTS change_requests")
+        conn.execute("DROP TABLE IF EXISTS estimates")
+        conn.execute("DROP TABLE IF EXISTS financing_plans")
+    create_tables(db_file)

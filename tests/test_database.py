@@ -127,3 +127,15 @@ def test_invalid_plan_edit_leaves_records_unchanged(tmp_path, plan_id, name):
         database.query_all(db, "SELECT * FROM financing_plans ORDER BY plan_id")
         == before
     )
+
+
+def test_reset_restores_samples_and_removes_requests(tmp_path):
+    db = make_db(tmp_path)
+    database.rename_plan(db, "P10", "Edited")
+    database.add_change_request(db, "E101", 100000)
+    database.approve_request(db, 1)
+    database.reset_database(db)
+    assert database.find_plan(db, "P10")["name"] == "10-year example"
+    assert database.find_estimate(db, "E101")["down_payment"] == 90000
+    assert database.waiting_requests(db) == []
+    assert database.add_change_request(db, "E101", 100000) == 1

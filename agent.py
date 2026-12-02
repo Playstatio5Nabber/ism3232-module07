@@ -43,7 +43,7 @@ class SupportChatbot:
         """Record the user's message, choose a reply, record it, and return it."""
         # Run self.history.append({'role': 'user', 'content': user_message}) to perform this step.
         if self.needs_human(user_message.lower()):
-            return "I cannot handle that here. Please speak with a human staff member."
+            return "I cannot handle that here. Please speak with a human agent."
         self.history.append({"role": "user", "content": user_message})
         # Store reply for the following checks or operations.
         reply = self.choose_reply(user_message)
