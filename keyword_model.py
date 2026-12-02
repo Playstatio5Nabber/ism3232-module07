@@ -1,5 +1,6 @@
 # keyword_model.py
 # Author: Sami Ali
+import re
 
 
 class KeywordModel:
@@ -10,6 +11,9 @@ class KeywordModel:
         if last["role"] == "tool":
             return {"text": last["content"]}
         text = last["content"].lower()
+        request = re.search(r"\brequest\s+#?(\d+)\b", text)
+        if request and "change" not in text:
+            return {"tool": "check_request", "arguments": {"number": request.group(1)}}
         if "change" in text or "calculate" in text:
             return {
                 "text": "Offline mode supports plan and estimate lookups. Ask staff for calculations or changes."

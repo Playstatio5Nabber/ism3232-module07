@@ -136,3 +136,35 @@ def reject_request(db_file, number):
 
 def all_estimates(db_file):
     return query_all(db_file, "SELECT * FROM estimates ORDER BY estimate_id")
+
+
+def estimates_by_plan(db_file):
+    """Count saved estimates for each plan used in the main table."""
+    return query_all(
+        db_file,
+        "SELECT plan_id, COUNT(*) AS estimates FROM estimates GROUP BY plan_id ORDER BY plan_id",
+    )
+
+
+def plan_ids(db_file):
+    """Return the staff form's available plan IDs."""
+    return [
+        row["plan_id"]
+        for row in query_all(
+            db_file, "SELECT plan_id FROM financing_plans ORDER BY plan_id"
+        )
+    ]
+
+
+def rename_plan(db_file, plan_id, name):
+    """Edit one plan's display name without changing its pricing."""
+    name = name.strip()
+    if not name:
+        raise ValueError("Enter a plan name.")
+    if find_plan(db_file, plan_id) is None:
+        raise ValueError("Choose an existing plan.")
+    change(
+        db_file,
+        "UPDATE financing_plans SET name = ? WHERE plan_id = ?",
+        (name, plan_id),
+    )

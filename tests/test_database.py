@@ -78,3 +78,52 @@ def test_approval_rolls_back_when_record_update_fails(tmp_path):
         database.approve_request(db, 1)
     assert database.find_request(db, 1)["status"] == "waiting"
     assert database.find_estimate(db, "E101")["down_payment"] == 90000
+
+
+def test_report_counts_estimates_by_plan(tmp_path):
+    db = make_db(tmp_path)
+    database.change(
+        db,
+        "INSERT INTO estimates SELECT 'E106', plan_id, home_price, down_payment, term_months, markup_percent, monthly_payment FROM estimates WHERE estimate_id = 'E101'",
+    )
+    assert database.estimates_by_plan(db) == [
+        {"plan_id": "P10", "estimates": 2},
+        {"plan_id": "P15", "estimates": 1},
+        {"plan_id": "P20", "estimates": 1},
+        {"plan_id": "P25", "estimates": 1},
+        {"plan_id": "P30", "estimates": 1},
+    ]
+
+
+def test_rename_plan_changes_chosen_row_and_persists(tmp_path):
+    db = make_db(tmp_path)
+    database.rename_plan(db, "P10", "Ten-year classroom plan")
+    database.create_tables(db)
+    assert database.find_plan(db, "P10")["name"] == "Ten-year classroom plan"
+    assert database.find_plan(db, "P10")["markup_percent"] == 30.0
+
+
+def test_rename_plan_leaves_other_rows_alone(tmp_path):
+    db = make_db(tmp_path)
+    before = database.find_plan(db, "P20")
+    estimates = database.all_estimates(db)
+    database.rename_plan(db, "P10", "Updated example")
+    assert database.find_plan(db, "P20") == before
+    assert database.all_estimates(db) == estimates
+
+
+def test_plan_ids_are_sorted(tmp_path):
+    db = make_db(tmp_path)
+    assert database.plan_ids(db) == ["P10", "P15", "P20", "P25", "P30"]
+
+
+@pytest.mark.parametrize("plan_id, name", [("P10", "  "), ("P99", "Example")])
+def test_invalid_plan_edit_leaves_records_unchanged(tmp_path, plan_id, name):
+    db = make_db(tmp_path)
+    before = database.query_all(db, "SELECT * FROM financing_plans ORDER BY plan_id")
+    with pytest.raises(ValueError):
+        database.rename_plan(db, plan_id, name)
+    assert (
+        database.query_all(db, "SELECT * FROM financing_plans ORDER BY plan_id")
+        == before
+    )

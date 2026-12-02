@@ -87,3 +87,15 @@ def test_valid_model_change_waits(tmp_path):
     bot.respond("Change E101 to $100,000 down.")
     assert len(database.waiting_requests(bot.tools.db_file)) == 1
     assert database.find_estimate(bot.tools.db_file, "E101")["down_payment"] == 90000
+
+
+def test_offline_round_trip_checks_staff_decision(tmp_path):
+    bot = make_bot(tmp_path, KeywordModel())
+    number = database.add_change_request(bot.tools.db_file, "E101", 100000)
+    assert "waiting" in bot.respond(f"Request #{number}?")
+    database.approve_request(bot.tools.db_file, number)
+    assert "approved" in bot.respond(f"Request #{number}?")
+    assert "$3,791.67" in bot.respond("What is estimate E101?")
+    fresh_bot = SupportChatbot("Crescent", "Use tool facts.", bot.tools, KeywordModel())
+    assert fresh_bot.history == []
+    assert "approved" in fresh_bot.respond(f"Request #{number}?")

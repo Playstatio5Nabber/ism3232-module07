@@ -1,4 +1,4 @@
-# Crescent Home Financing Demo — Lab 14
+# Crescent Home Financing Demo — Lab 15
 Author: Sami Ali
 
 A fictional classroom assistant for invented fixed-price financing plans. Prices and markup percentages are illustrations, not offers or annual rates.
@@ -40,4 +40,18 @@ pytest -v
 
 Tests do not import ollama_model. They cover exact IDs, SQL text, repeat schema execution, numeric validation, requests and decisions, rollback, model-chosen tools, missing customer values, handoffs, and offline fallback.
 
-Week 15's Streamlit interface is outside this Lab 14 submission. main.py provides the required terminal chat and staff review.
+## Streamlit Chat and Staff
+
+Run `streamlit run app.py` from the repository folder. Select **Keyword rules only (no AI)** to run without Ollama. Ask `What is estimate E101?` or `What is plan P10?`. Chat survives widget reruns and clears when a browser refresh starts a new session.
+
+The Staff tab approves or rejects waiting down payment requests, lists estimates and financing plans, reports estimate counts grouped by plan, and edits one plan's name. Renaming does not alter pricing or saved estimates. Staff actions persist in SQLite across refreshes. This classroom app has no staff authentication; use fictional data only.
+
+For an offline round trip, leave the app running and use a second terminal in the repository folder:
+
+```bash
+python3 -c 'from database import add_change_request; print(add_change_request("financing.db", "E101", 100000))'
+```
+
+Refresh the page, approve the printed request number on Staff, then ask `What is estimate E101?` and `Request #1?` in Chat (replace 1 with the printed number). The updated example is $3,791.67 monthly with $100,000 down. Rejection leaves the estimate unchanged. Refresh again: the chat clears but the decision remains.
+
+The course model can file requests from Chat; keyword mode only looks up plans, estimates, and request decisions. No test imports app.py or ollama_model.py. Submit this public repository URL in Canvas after pushing a commit whose message includes `lab 15`.
