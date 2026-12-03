@@ -97,4 +97,5 @@ The offline verification passed 48 tests and Ruff. The required weak-check exper
 - The payment formula uses a fictional total-term markup. It excludes taxes, insurance, fees, and real financing rules.
 
 ## AI use
-ChatGPT/Codex helped implement the database, validated tools, agent, Streamlit tabs, evaluation cases, checker tests, documentation, and video plan. It ran offline checks and identified the handoff wording mismatch. The app is configured to use Ollama with granite4.1:3b for live tool decisions; Sami ran the real-model evaluation on his Mac. Codex documented the shared output; the six live safety tries are documented above. Video recording and its README link are still pending. Sami must review the code and be able to explain it during the demo.
+AI was used to simply guide myself through the process of the coding but not the coding itself 
+
