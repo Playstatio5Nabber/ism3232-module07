@@ -1,6 +1,6 @@
 # Crescent Home Financing Demo Support Agent
 
-Demo video: pending recording. After uploading a Public video, replace this line with `[![Demo video](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)` using the actual video ID twice.
+[![Watch the Crescent capstone demo](https://img.youtube.com/vi/pZ6dvQL4ANo/0.jpg)](https://www.youtube.com/watch?v=pZ6dvQL4ANo)
 
 ## What it does
 Crescent is a fictional classroom business. The assistant looks up invented financing plans and saved estimates, calculates sample payments without saving the inputs, and files down payment change requests for staff. The Staff tab approves or rejects requests, shows records and a grouped report, and edits a plan name. These examples are not real offers or religious rulings.
